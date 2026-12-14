@@ -8,7 +8,7 @@
   <script src="https://jsdelivr.net"></script>
   <script>
     let paginaActual = 1;
-    const totalPaginas = 8;
+    const totalPaginas = 9;
 
     function mostrarPagina(numero) {
       if (numero < 1 || numero > totalPaginas) return;
@@ -57,6 +57,51 @@
         mostrarPagina(paginaActual - 1);
       }
     }
+
+    const notasFrasco = [
+      'Aunque hoy nos separen kilómetros, quiero que recuerdes que eres alguien muy importante para mí.',
+      'Ojalá pudiera estar ahí para darte un abrazo de esos que hacen que todo lo demás espere.',
+      'Espero que hoy encuentres muchos motivos para sonreír. Tu felicidad también me alegra el corazón.',
+      'No necesitas hacer nada especial para ser importante para mí. Me encanta que seas tú.',
+      'Cuando tengas un día difícil, recuerda que aquí tienes a alguien que desea verte bien.',
+      'Hay momentos sencillos contigo que guardo con muchísimo cariño y que espero repetir.',
+      'La distancia no borra lo bonito que hemos compartido ni las ganas de crear nuevos recuerdos.',
+      'Te mando un abrazo enorme, de esos que no caben en un mensaje, pero que van con todo mi cariño.'
+    ];
+    let ultimaNota = -1;
+
+    function sacarNota() {
+      let indice;
+      do {
+        indice = Math.floor(Math.random() * notasFrasco.length);
+      } while (notasFrasco.length > 1 && indice === ultimaNota);
+
+      ultimaNota = indice;
+      document.getElementById('nota-texto').textContent = '“' + notasFrasco[indice] + '”';
+    }
+
+    const notasFotos = [
+      { src: 'foto1.jpg', titulo: '02/11/2025', texto: 'Me gusta guardar estos pequeños momentos porque, cuando los vuelvo a mirar, me recuerdan lo bonito que es tenerte en mi vida o almenos recordar que cada dia me enseñabas todo, como cual seria tu disfraz.' },
+      { src: 'foto2.jpg', titulo: '19/08/2025', texto: 'Puede parecer una foto más, pero para mí tiene algo especial: una de las pocas veces que te vi en foto sin filtro y siendo esta donde estabas y vi por primera vez a tu niña.' },
+      { src: 'foto3.jpg', titulo: '02/10/2025', texto: 'primera vez que te vi sin filtro o algo que cambie de ti para saber que sin necesidad de todo ese filtro eres hermosa.' },
+      { src: 'foto4.jpg', titulo: '24/01/2026', texto: 'poco que decir, tu niña de pequeña espero la recuerdes bien.' }
+    ];
+
+    function mostrarNotaFoto(numero) {
+      const foto = notasFotos[numero - 1];
+      if (!foto) return;
+
+      document.getElementById('notaFotoImagen').src = foto.src;
+      document.getElementById('notaFotoTitulo').textContent = foto.titulo;
+      document.getElementById('notaFotoTexto').textContent = foto.texto;
+      document.getElementById('photoMemoryGallery').style.display = 'none';
+      document.getElementById('photoNoteView').style.display = 'flex';
+    }
+
+    function volverGaleriaFotos() {
+      document.getElementById('photoNoteView').style.display = 'none';
+      document.getElementById('photoMemoryGallery').style.display = 'grid';
+    }
   </script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -73,7 +118,7 @@
       border: 1px solid #4a154b;
     }
     .progress-bar { width: 100%; height: 5px; background: #25202b; border-radius: 10px; margin-bottom: 15px; overflow: hidden; }
-    .progress-fill { height: 100%; background: linear-gradient(90deg, #8e44ad, #e6194b); width: 12.5%; transition: width 0.4s ease; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #8e44ad, #e6194b); width: 11.111%; transition: width 0.4s ease; }
     .page { display: none; flex-direction: column; align-items: center; text-align: center; animation: fadeIn 0.4s ease; flex-grow: 1; justify-content: center; }
     .page.active { display: flex; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
@@ -98,6 +143,17 @@
     .polaroid:hover { transform: scale(1.05) rotate(0deg); border-color: #ff2a5f; }
     .polaroid img { width: 100%; height: 125px; object-fit: cover; border-radius: 4px; background: #2b2333; }
     .polaroid span { display: block; margin-top: 6px; font-family: 'Dancing Script', cursive; font-size: 1.1rem; color: #e0b0ff; }
+    /* Puedes sustituir cualquier emoji por: <img class="emoji-media" src="mi-gif.gif" alt=""> */
+    .emoji-media { display: inline-block; width: 1.35em; height: 1.35em; object-fit: contain; vertical-align: -0.25em; }
+    .photo-memory-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; margin: 10px 0; }
+    .memory-photo { background: #1f1b24; border: 1px solid #3c2a4d; padding: 8px 8px 12px; border-radius: 8px; color: #e0b0ff; cursor: pointer; transition: 0.3s; font-family: 'Poppins', sans-serif; }
+    .memory-photo:hover { transform: scale(1.03); border-color: #ff2a5f; }
+    .memory-photo img { display: block; width: 100%; height: 118px; object-fit: cover; border-radius: 4px; background: #2b2333; }
+    .memory-photo span { display: block; margin-top: 7px; font-family: 'Dancing Script', cursive; font-size: 1.1rem; }
+    .photo-note-view { display: none; flex-direction: column; align-items: center; width: 100%; background: #1d1624; border: 1px solid #8e44ad; border-radius: 14px; padding: 16px; margin: 10px 0; }
+    .photo-note-view img { width: 100%; max-height: 250px; object-fit: contain; border-radius: 8px; margin-bottom: 12px; background: #0d0c10; }
+    .photo-note-view h3 { color: #ff4d79; margin-bottom: 8px; }
+    .photo-note-view p { margin-bottom: 12px; }
     .moments-list { text-align: left; width: 100%; background: #1d1624; border: 1px solid #3c1e4a; padding: 15px 18px; border-radius: 14px; margin: 8px 0; }
     .moments-list li { margin-bottom: 10px; font-size: 0.88rem; list-style: none; line-height: 1.4; color: #e2dce8; }
     .moments-list li strong { color: #ff4d79; }
@@ -147,7 +203,7 @@
           <div class="plane-line">✈️</div>
           <span>📍 Tultitlán, México</span>
         </div>
-        <p style="font-size: 0.85rem; margin-bottom: 0;"><strong>[Ej: 3.170 km]</strong> de distancia, pero siempre en mi pensamiento y bajo el mismo cielo.</p>
+        <p style="font-size: 0.85rem; margin-bottom: 0;"><strong> 3.170 km</strong> de distancia, pero siempre en mi pensamiento y bajo el mismo cielo.</p>
       </div>
       <p>No importa la diferencia de horario ni la pantalla de por medio: siempre encontre un motivo para sentirme cerca de ti.</p>
     </div>
@@ -187,7 +243,40 @@
       <button class="btn-action" onclick="sacarNota()"> Sacar otra nota</button>
     </div>
 
+
     <div class="page" id="page-7">
+      <span class="tag">Nuestros recuerdos</span>
+      <h2>Unos pedacitos de nosotros 📸</h2>
+      <p style="font-size: 0.85rem;">Toca cada foto para descubrir una notita:</p>
+
+      <div class="photo-memory-gallery" id="photoMemoryGallery">
+        <button class="memory-photo" type="button" onclick="mostrarNotaFoto(1)">
+          <img src="foto1.jpg" alt="Foto 1">
+          <span>Foto 1</span>
+        </button>
+        <button class="memory-photo" type="button" onclick="mostrarNotaFoto(2)">
+          <img src="foto2.jpg" alt="Foto 2">
+          <span>Foto 2</span>
+        </button>
+        <button class="memory-photo" type="button" onclick="mostrarNotaFoto(3)">
+          <img src="foto3.jpg" alt="Foto 3">
+          <span>Foto 3</span>
+        </button>
+        <button class="memory-photo" type="button" onclick="mostrarNotaFoto(4)">
+          <img src="foto4.jpg" alt="Foto 4">
+          <span>Foto 4</span>
+        </button>
+      </div>
+
+      <div class="photo-note-view" id="photoNoteView">
+        <img id="notaFotoImagen" src="" alt="Recuerdo seleccionado">
+        <h3 id="notaFotoTitulo"></h3>
+        <p id="notaFotoTexto"></p>
+        <button class="btn-action" type="button" onclick="volverGaleriaFotos()">Volver a las fotos</button>
+      </div>
+    </div>
+
+    <div class="page" id="page-8">
       <span class="tag">Play para sentirnos cerca</span>
       <h2>Canciones que me recuerdan a ti 🎧</h2>
       <div class="music-card">
@@ -202,11 +291,12 @@
       </div>
     </div>
 
-    <div class="page" id="page-8">
+    <div class="page" id="page-9">
       <span class="tag">Próxima parada: vernos</span>
       <h2>¡Feliz vuelta al sol! 🥂</h2>
       <div class="coupon">
-        <h3>🎟️ VALE POR UN REENCUENTRO</h3>
+        <h3>🖤 MI DESEO PARA TI</h3>
+        <p>Que este nuevo año de vida te regale tranquilidad, momentos bonitos, muchas razones para sonreír y sueños que poco a poco se hagan realidad. Que nunca te falte cariño, ilusión ni alguien que te recuerde lo especial que eres.</p>
       </div>
     </div>
 
@@ -215,7 +305,7 @@
         ❮ Anterior
       </button>
 
-      <span class="page-indicator" id="indicador">1 / 8</span>
+      <span class="page-indicator" id="indicador">1 / 9</span>
 
       <button class="nav-btn" id="btnSiguiente" onclick="siguientePagina()">
         Siguiente ❯
