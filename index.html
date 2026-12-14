@@ -8,7 +8,7 @@
   <script src="https://jsdelivr.net"></script>
   <script>
     let paginaActual = 1;
-    const totalPaginas = 9;
+    const totalPaginas = 10;
 
     function mostrarPagina(numero) {
       if (numero < 1 || numero > totalPaginas) return;
@@ -102,6 +102,84 @@
       document.getElementById('photoNoteView').style.display = 'none';
       document.getElementById('photoMemoryGallery').style.display = 'grid';
     }
+
+
+    // Cada palabra tiene una pista y un mensaje. Al abrirla, queda bloqueada.
+    const pistasPalabras = {
+      corazon: {
+        mensaje: 'Hay cosas que no se pueden medir en kilómetros. Lo que guardo con cariño de ti vive aquí, en este lugar que late incluso cuando estamos lejos. Gracias por haber dejado recuerdos tan bonitos en mi corazón.'
+      },
+      ninas: {
+        mensaje: 'También me gusta conocer ese pedacito de tu mundo que está lleno de cariño y de pequeñas historias. Todo lo que amas y cuidas forma parte de ti, y por eso también merece un lugar especial en estos recuerdos.'
+      },
+      tu: {
+        mensaje: 'Tú, con tus ocurrencias, tu risa, tus formas y hasta esos pequeños detalles que quizá ni notas. No hace falta que seas distinta ni que hagas algo extraordinario: me alegra que seas tú.'
+      },
+      yo: {
+        mensaje: 'Y yo soy quien está al otro lado de esta carta, escribiéndote desde lejos. Quizá no pueda estar ahí para darte este abrazo, pero sí puedo desearte lo mejor, apoyarte en tus sueños y guardar con cariño lo que hemos compartido.'
+      }
+    };
+
+    const claveBloqueos = 'palabrasLeidasMade_v1';
+
+    function normalizarPalabra(valor) {
+      return valor.trim().toLocaleLowerCase('es')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function guardarPalabraBloqueada(clave) {
+      try {
+        const guardadas = JSON.parse(localStorage.getItem(claveBloqueos) || '{}');
+        guardadas[clave] = true;
+        localStorage.setItem(claveBloqueos, JSON.stringify(guardadas));
+      } catch (error) {
+        // Si el navegador bloquea el almacenamiento, el bloqueo sigue activo durante esta visita.
+      }
+    }
+
+    function bloquearPalabra(clave) {
+      const entrada = document.getElementById(`entrada-${clave}`);
+      const mensaje = document.getElementById(`mensaje-${clave}`);
+      const estado = document.getElementById(`estado-${clave}`);
+      const tarjeta = document.getElementById(`tarjeta-${clave}`);
+
+      if (!entrada || !mensaje || !estado || !tarjeta) return;
+
+      entrada.style.display = 'none';
+      mensaje.textContent = pistasPalabras[clave].mensaje;
+      mensaje.style.display = 'block';
+      estado.textContent = '✓ Leída y bloqueada';
+      tarjeta.classList.add('palabra-bloqueada');
+    }
+
+    function desbloquearPalabra(clave) {
+      const input = document.getElementById(`clave-${clave}`);
+      const aviso = document.getElementById(`aviso-${clave}`);
+      if (!input || !aviso || !pistasPalabras[clave]) return;
+
+      const palabraIngresada = normalizarPalabra(input.value);
+      if (palabraIngresada !== clave) {
+        aviso.textContent = 'Esa no es la palabra. Lee la pista otra vez, sin prisa.';
+        input.focus();
+        return;
+      }
+
+      bloquearPalabra(clave);
+      guardarPalabraBloqueada(clave);
+    }
+
+    function restaurarPalabrasBloqueadas() {
+      try {
+        const guardadas = JSON.parse(localStorage.getItem(claveBloqueos) || '{}');
+        Object.keys(pistasPalabras).forEach(clave => {
+          if (guardadas[clave]) bloquearPalabra(clave);
+        });
+      } catch (error) {
+        // El lector puede seguir desbloqueando las palabras durante esta visita.
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', restaurarPalabrasBloqueadas);
   </script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -118,7 +196,7 @@
       border: 1px solid #4a154b;
     }
     .progress-bar { width: 100%; height: 5px; background: #25202b; border-radius: 10px; margin-bottom: 15px; overflow: hidden; }
-    .progress-fill { height: 100%; background: linear-gradient(90deg, #8e44ad, #e6194b); width: 11.111%; transition: width 0.4s ease; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #8e44ad, #e6194b); width: 10%; transition: width 0.4s ease; }
     .page { display: none; flex-direction: column; align-items: center; text-align: center; animation: fadeIn 0.4s ease; flex-grow: 1; justify-content: center; }
     .page.active { display: flex; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
@@ -171,15 +249,21 @@
     .nav-btn:hover { background: #d61c4e; border-color: #d61c4e; }
     .nav-btn:disabled { background: #1a171f; border-color: #26222c; color: #555; cursor: not-allowed; }
     .page-indicator { font-size: 0.82rem; color: #a58eb8; font-weight: 600; }
-    .coupon img {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  height: 260px;
-  object-fit: contain;
-  margin: 0 auto;
-  border-radius: 8px;
-}
+    .keyword-intro { background: #1d1624; border: 1px solid #4a154b; border-radius: 12px; padding: 12px; width: 100%; margin: 8px 0; }
+    .keyword-list { display: flex; flex-direction: column; gap: 10px; width: 100%; max-height: 340px; overflow-y: auto; padding: 2px 4px 4px 0; margin: 8px 0; }
+    .keyword-card { background: #1d1824; border: 1px solid #4a154b; border-radius: 12px; padding: 12px; width: 100%; text-align: left; }
+    .keyword-card h3 { color: #ff4d79; font-size: 1rem; margin-bottom: 5px; }
+    .keyword-card .pista { color: #d6d2dc; font-size: 0.82rem; line-height: 1.45; margin-bottom: 9px; }
+    .keyword-entry { display: flex; gap: 7px; width: 100%; }
+    .keyword-entry input { flex: 1; min-width: 0; background: #0d0c10; border: 1px solid #5e2a84; border-radius: 18px; padding: 9px 11px; color: #f1f1f1; font: inherit; font-size: 0.8rem; }
+    .keyword-entry button { background: linear-gradient(90deg, #8e44ad, #d61c4e); border: 0; border-radius: 18px; padding: 8px 12px; color: white; font-weight: 600; cursor: pointer; font-size: 0.78rem; }
+    .keyword-feedback { display: block; min-height: 17px; margin-top: 5px; color: #ff8ca8; font-size: 0.74rem; }
+    .keyword-message { display: none; color: #f3d9ff; background: #24142e; border-left: 3px solid #e6194b; border-radius: 7px; padding: 10px; font-size: 0.84rem; line-height: 1.5; margin-top: 8px; }
+    .keyword-status { display: block; margin-top: 6px; color: #c38fff; font-size: 0.72rem; }
+    .palabra-bloqueada { border-color: #8e44ad; }
+    .palabra-bloqueada .keyword-status { color: #e0b0ff; }
+    @media (max-width: 420px) { .keyword-entry { flex-direction: column; } .keyword-entry button { width: 100%; } }
+    .coupon img { display: block; width: 100%; max-width: 100%; height: 260px; object-fit: contain; margin: 0 auto; border-radius: 8px; }
   </style>
 </head>
 <body>
@@ -204,6 +288,64 @@
     </div>
 
     <div class="page" id="page-3">
+      <span class="tag">Un pequeño secreto</span>
+      <h2>Cuatro palabras para descubrir.</h2>
+      <div class="keyword-intro">
+        <p style="font-size: 0.84rem; margin-bottom: 0;">Lee con paciencia cada pista. Escribe la palabra que creas correcta para descubrir lo que está escrito para ti. Cada palabra solo se puede abrir una vez: cuando aparezca su mensaje, quedará bloqueada.</p>
+      </div>
+
+      <div class="keyword-list">
+        <div class="keyword-card" id="tarjeta-corazon">
+          <h3>Primera pista</h3>
+          <p class="pista">No es un lugar, pero guarda lo que sientes; late incluso cuando alguien está lejos.</p>
+          <div class="keyword-entry" id="entrada-corazon">
+            <input id="clave-corazon" type="text" placeholder="Escribe la palabra clave" autocomplete="off" onkeydown="if(event.key === 'Enter') desbloquearPalabra('corazon')">
+            <button type="button" onclick="desbloquearPalabra('corazon')">Descubrir</button>
+          </div>
+          <span class="keyword-feedback" id="aviso-corazon"></span>
+          <p class="keyword-message" id="mensaje-corazon"></p>
+          <span class="keyword-status" id="estado-corazon">Aún por descubrir</span>
+        </div>
+
+        <div class="keyword-card" id="tarjeta-ninas">
+          <h3>Segunda pista</h3>
+          <p class="pista">Una palabra plural que nombra a las pequeñas y guarda una parte muy tierna de tus recuerdos.</p>
+          <div class="keyword-entry" id="entrada-ninas">
+            <input id="clave-ninas" type="text" placeholder="Escribe la palabra clave" autocomplete="off" onkeydown="if(event.key === 'Enter') desbloquearPalabra('ninas')">
+            <button type="button" onclick="desbloquearPalabra('ninas')">Descubrir</button>
+          </div>
+          <span class="keyword-feedback" id="aviso-ninas"></span>
+          <p class="keyword-message" id="mensaje-ninas"></p>
+          <span class="keyword-status" id="estado-ninas">Aún por descubrir</span>
+        </div>
+
+        <div class="keyword-card" id="tarjeta-tu">
+          <h3>Tercera pista</h3>
+          <p class="pista">Tiene solo dos letras y es la palabra que uso cuando le hablo directamente a la persona que recibe esta carta quiza "tu"?.</p>
+          <div class="keyword-entry" id="entrada-tu">
+            <input id="clave-tu" type="text" placeholder="Escribe la palabra clave" autocomplete="off" onkeydown="if(event.key === 'Enter') desbloquearPalabra('tu')">
+            <button type="button" onclick="desbloquearPalabra('tu')">Descubrir</button>
+          </div>
+          <span class="keyword-feedback" id="aviso-tu"></span>
+          <p class="keyword-message" id="mensaje-tu"></p>
+          <span class="keyword-status" id="estado-tu">Aún por descubrir</span>
+        </div>
+
+        <div class="keyword-card" id="tarjeta-yo">
+          <h3>Última pista</h3>
+          <p class="pista">Es quien escribió estas líneas y está al otro lado de la pantalla.</p>
+          <div class="keyword-entry" id="entrada-yo">
+            <input id="clave-yo" type="text" placeholder="Escribe la palabra clave" autocomplete="off" onkeydown="if(event.key === 'Enter') desbloquearPalabra('yo')">
+            <button type="button" onclick="desbloquearPalabra('yo')">Descubrir</button>
+          </div>
+          <span class="keyword-feedback" id="aviso-yo"></span>
+          <p class="keyword-message" id="mensaje-yo"></p>
+          <span class="keyword-status" id="estado-yo">Aún por descubrir</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-4">
       <span class="tag">Sin fronteras</span>
       <h2>De aquí hasta allá ✈️</h2>
       <div class="distance-box">
@@ -217,7 +359,7 @@
       <p>No importa la diferencia de horario ni la pantalla de por medio: siempre encontre un motivo para sentirme cerca de ti.</p>
     </div>
 
-    <div class="page" id="page-4">
+    <div class="page" id="page-5">
       <span class="tag">pequeños recuerdos</span>
       <h2>Momentos que congelaremos.</h2>
       <div class="gallery">
@@ -233,7 +375,7 @@
       <p style="font-size: 0.85rem;">algo que atesorar desde el fondo de tu corazón.</p>
     </div>
 
-    <div class="page" id="page-5">
+    <div class="page" id="page-6">
       <span class="tag">Lo que más valoro</span>
       <h2>Pequeños detalles que me hacian amarte mas.</h2>
       <ul class="moments-list">
@@ -244,7 +386,7 @@
       </ul>
     </div>
 
-    <div class="page" id="page-6">
+    <div class="page" id="page-7">
       <span class="tag">Notas.</span>
       <h2>Frasco de notitas</h2>
       <p style="font-size: 0.85rem;">Presiona cada vez que quieras leer un recordatorio mío:</p>
@@ -253,7 +395,7 @@
     </div>
 
 
-    <div class="page" id="page-7">
+    <div class="page" id="page-8">
       <span class="tag">recuerdos</span>
       <h2>Unos pedacitos tuyos.</h2>
       <p style="font-size: 0.85rem;">Toca cada foto para descubrir una notita:</p>
@@ -285,7 +427,7 @@
       </div>
     </div>
 
-    <div class="page" id="page-8">
+    <div class="page" id="page-9">
       <span class="tag">¡cosas que escuchar!</span>
       <h2>una cancion y un mensajito mio.</h2>
       <div class="music-card">
@@ -300,7 +442,7 @@
       </div>
     </div>
 
-    <div class="page" id="page-9">
+    <div class="page" id="page-10">
       <span class="tag">Próxima parada: vernos</span>
       <h2>¡Feliz vuelta al sol! </h2>
       <div class="coupon">
@@ -315,7 +457,7 @@
         ❮ Anterior
       </button>
 
-      <span class="page-indicator" id="indicador">1 / 9</span>
+      <span class="page-indicator" id="indicador">1 / 10</span>
 
       <button class="nav-btn" id="btnSiguiente" onclick="siguientePagina()">
         Siguiente ❯
