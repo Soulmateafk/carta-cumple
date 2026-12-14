@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Para ti, a la distancia</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <script src="https://jsdelivr.net"></script>
+  <script>
+    let paginaActual = 1;
+    const totalPaginas = 8;
+
+    function mostrarPagina(numero) {
+      if (numero < 1 || numero > totalPaginas) return;
+
+      document.getElementById(`page-${paginaActual}`).classList.remove('active');
+      paginaActual = numero;
+      document.getElementById(`page-${paginaActual}`).classList.add('active');
+
+      actualizarProgreso();
+      actualizarNavegacion();
+    }
+
+    function abrirSobre() {
+      mostrarPagina(2);
+    }
+
+    function actualizarProgreso() {
+      document.getElementById('progress').style.width =
+        (paginaActual / totalPaginas * 100) + '%';
+    }
+
+    function actualizarNavegacion() {
+      const btnAnterior = document.getElementById('btnAnterior');
+      const btnSiguiente = document.getElementById('btnSiguiente');
+      const indicador = document.getElementById('indicador');
+
+      if (!btnAnterior || !btnSiguiente || !indicador) return;
+
+      // Oculta la navegación en la portada y la muestra al abrir la carta.
+      document.querySelector('.nav-controls').style.display =
+        paginaActual === 1 ? 'none' : 'flex';
+
+      btnAnterior.disabled = paginaActual === 1;
+      btnSiguiente.disabled = paginaActual === totalPaginas;
+      indicador.textContent = `${paginaActual} / ${totalPaginas}`;
+    }
+
+    function siguientePagina() {
+      if (paginaActual < totalPaginas) {
+        mostrarPagina(paginaActual + 1);
+      }
+    }
+
+    function paginaAnterior() {
+      if (paginaActual > 1) {
+        mostrarPagina(paginaActual - 1);
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at top left, #2c003e, #0a0a0c 55%, #3b0014 100%);
+      min-height: 100vh; display: flex; justify-content: center; align-items: center;
+      padding: 15px; color: #f1f1f1;
+    }
+    .card-container {
+      background: #141218; width: 100%; max-width: 500px; min-height: 640px;
+      border-radius: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.8), 0 0 25px rgba(155,89,182,0.2);
+      padding: 26px 22px; display: flex; flex-direction: column; justify-content: space-between;
+      border: 1px solid #4a154b;
+    }
+    .progress-bar { width: 100%; height: 5px; background: #25202b; border-radius: 10px; margin-bottom: 15px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #8e44ad, #e6194b); width: 12.5%; transition: width 0.4s ease; }
+    .page { display: none; flex-direction: column; align-items: center; text-align: center; animation: fadeIn 0.4s ease; flex-grow: 1; justify-content: center; }
+    .page.active { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    h1, h2 { font-family: 'Dancing Script', cursive; color: #ff2a5f; text-shadow: 0 2px 10px rgba(255,42,95,0.3); margin-bottom: 12px; }
+    h1 { font-size: 2.6rem; line-height: 1.1; }
+    h2 { font-size: 2.1rem; }
+    p { font-size: 0.92rem; line-height: 1.6; color: #d6d2dc; margin-bottom: 14px; }
+    .tag { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px; color: #c38fff; font-weight: 600; margin-bottom: 8px; }
+    .envelope {
+      background: linear-gradient(145deg, #24142e, #1a0f1c); border: 2px dashed #9b59b6;
+      padding: 30px 20px; border-radius: 15px; cursor: pointer; transition: 0.3s; margin: 15px 0; width: 100%;
+    }
+    .envelope:hover { transform: scale(1.03); border-color: #ff2a5f; box-shadow: 0 0 20px rgba(155,89,182,0.35); }
+    .envelope-icon { font-size: 3.5rem; margin-bottom: 10px; display: block; }
+    .distance-box { background: #1d1824; border-radius: 15px; padding: 18px; width: 100%; margin: 12px 0; border: 1px solid #4a154b; }
+    .route { display: flex; justify-content: space-between; align-items: center; font-weight: 600; color: #e0b0ff; margin-bottom: 8px; font-size: 0.95rem; }
+    .plane-line { flex-grow: 1; border-bottom: 2px dashed #ff2a5f; margin: 0 10px; position: relative; top: -4px; }
+    .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; margin: 10px 0; }
+    .polaroid { background: #1f1b24; border: 1px solid #3c2a4d; padding: 8px 8px 16px 8px; border-radius: 6px; transition: 0.3s; }
+    .polaroid:nth-child(1) { transform: rotate(-2deg); }
+    .polaroid:nth-child(2) { transform: rotate(2deg); }
+    .polaroid:hover { transform: scale(1.05) rotate(0deg); border-color: #ff2a5f; }
+    .polaroid img { width: 100%; height: 125px; object-fit: cover; border-radius: 4px; background: #2b2333; }
+    .polaroid span { display: block; margin-top: 6px; font-family: 'Dancing Script', cursive; font-size: 1.1rem; color: #e0b0ff; }
+    .moments-list { text-align: left; width: 100%; background: #1d1624; border: 1px solid #3c1e4a; padding: 15px 18px; border-radius: 14px; margin: 8px 0; }
+    .moments-list li { margin-bottom: 10px; font-size: 0.88rem; list-style: none; line-height: 1.4; color: #e2dce8; }
+    .moments-list li strong { color: #ff4d79; }
+    .moments-list li::before { content: "🖤 "; }
+    .jar-box { background: #1f1326; border: 1px solid #8e44ad; padding: 20px; border-radius: 15px; width: 100%; margin: 12px 0; min-height: 105px; display: flex; align-items: center; justify-content: center; font-style: italic; color: #f3d9ff; }
+    .music-card { background: #0d0c10; border: 1px solid #361c3d; padding: 14px; border-radius: 14px; width: 100%; margin: 8px 0; text-align: left; }
+    .music-card strong { color: #ff2a5f; display: block; font-size: 0.95rem; }
+    .music-card small { color: #b8a9c9; font-size: 0.8rem; display: block; margin-top: 3px; }
+    audio { width: 100%; margin-top: 8px; height: 34px; }
+    .coupon { border: 2px dashed #ff2a5f; background: linear-gradient(145deg, #24101c, #180d1e); padding: 16px; border-radius: 12px; width: 100%; margin: 12px 0; }
+    .coupon h3 { color: #ff2a5f; font-size: 1.1rem; margin-bottom: 5px; }
+    .btn-action { background: linear-gradient(90deg, #8e44ad, #d61c4e); color: white; border: none; padding: 10px 22px; border-radius: 25px; font-family: 'Poppins', sans-serif; font-size: 0.88rem; font-weight: 600; cursor: pointer; margin-top: 8px; }
+    .nav-controls { display: none; justify-content: space-between; align-items: center; margin-top: 18px; padding-top: 14px; border-top: 1px solid #2b2333; }
+    .nav-btn { background: #2b193d; color: #f1f1f1; border: 1px solid #5e2a84; padding: 9px 16px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .nav-btn:hover { background: #d61c4e; border-color: #d61c4e; }
+    .nav-btn:disabled { background: #1a171f; border-color: #26222c; color: #555; cursor: not-allowed; }
+    .page-indicator { font-size: 0.82rem; color: #a58eb8; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="card-container">
+    <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+
+    <div class="page active" id="page-1">
+      <span class="tag">Correo especial a distancia</span>
+      <h1>¡Feliz Cumpleaños, Made! 🖤</h1>
+      <div class="envelope" onclick="abrirSobre()">
+        <span class="envelope-icon">💌</span>
+        <strong>abre tu carta</strong>
+        <p style="font-size: 0.8rem; margin-top: 5px; margin-bottom: 0;">Enviado con mucho cariño hasta donde estás</p>
+      </div>
+    </div>
+
+    <div class="page" id="page-2">
+      <span class="tag">Hoy es un dia especial.</span>
+      <h2>Aunque estemos lejos...</h2>
+      <p>Hoy me hubiera encantado darte un abrazo enorme en persona, pero quiero que sepas que los kilómetros no cambian ni un poco lo importante que eres para mí.</p>
+      <p>Celebro tu vida desde aquí, deseando que hoy te consientan muchísimo, te rías sin parar y sientas todo el cariño que te envío a la distancia y que te de tu familia.</p>
+    </div>
+
+    <div class="page" id="page-3">
+      <span class="tag">Sin fronteras</span>
+      <h2>De aquí hasta allá ✈️</h2>
+      <div class="distance-box">
+        <div class="route">
+          <span>📍 [Tu Ciudad]</span>
+          <div class="plane-line">✈️</div>
+          <span>📍 [Su Ciudad]</span>
+        </div>
+        <p style="font-size: 0.85rem; margin-bottom: 0;"><strong>[Ej: 1,200 km]</strong> de distancia, pero siempre en el mismo equipo y bajo el mismo cielo.</p>
+      </div>
+      <p>No importa la diferencia de horario ni la pantalla de por medio: siempre encontre un motivo para sentirme cerca de ti.</p>
+    </div>
+
+    <div class="page" id="page-4">
+      <span class="tag">pequeños recuerdos</span>
+      <h2>Momentos congelados</h2>
+      <div class="gallery">
+        <div class="polaroid">
+          <video src="lv_7565699858913398021_20261014155358.mp4" controls width="100%"></video>
+          <span>una de tus pequeñas.</span>
+        </div>
+        <div class="polaroid">
+          <img src="https://unsplash.com" alt="Foto 2">
+          <span>[Lugar o fecha 2]</span>
+        </div>
+      </div>
+      <p style="font-size: 0.85rem;">De mis fotos favoritas. ¡Ya urge tomarnos muchas más!</p>
+    </div>
+
+    <div class="page" id="page-5">
+      <span class="tag">Lo que más valoro</span>
+      <h2>Pequeños grandes detalles ✨</h2>
+      <ul class="moments-list">
+        <li><strong>Nuestras llamadas:</strong> Esas pláticas eternas donde se nos va el tiempo volando.</li>
+        <li><strong>Tus mensajes:</strong> Cómo logras sacarme una sonrisa incluso en un día pesado.</li>
+        <li><strong>Nuestra conexión:</strong> Saber que, pase lo que pase, cuento contigo y tú conmigo.</li>
+        <li><strong>[Detalle personal]:</strong> Pon aquí alguna broma interna o costumbre que tengan.</li>
+      </ul>
+    </div>
+
+    <div class="page" id="page-6">
+      <span class="tag">Para cuando me extrañes</span>
+      <h2>Frasco de notitas 🔮</h2>
+      <p style="font-size: 0.85rem;">Presiona el botón cada vez que quieras leer un recordatorio mío:</p>
+      <div class="jar-box" id="nota-texto">"Toca el botón de abajo para sacar una nota..."</div>
+      <button class="btn-action" onclick="sacarNota()">✨ Sacar otra nota</button>
+    </div>
+
+    <div class="page" id="page-7">
+      <span class="tag">Play para sentirnos cerca</span>
+      <h2>Canciones que me recuerdan a ti 🎧</h2>
+      <div class="music-card">
+        <strong>🎵 [Canción 1 - Artista]</strong>
+        <small>"Pon aquí por qué te recuerda a ella..."</small>
+        <audio controls><source src="cancion1.mp3" type="audio/mpeg"></audio>
+      </div>
+      <div class="music-card">
+        <strong>🎵 [Canción 2 - Artista]</strong>
+        <small>"Para escuchar cuando estemos juntos de nuevo"</small>
+        <audio controls><source src="cancion2.mp3" type="audio/mpeg"></audio>
+      </div>
+    </div>
+
+    <div class="page" id="page-8">
+      <span class="tag">Próxima parada: vernos</span>
+      <h2>¡Feliz vuelta al sol! 🥂</h2>
+      <div class="coupon">
+        <h3>🎟️ VALE POR UN REENCUENTRO</h3>
+      </div>
+    </div>
+
+    <div class="nav-controls">
+      <button class="nav-btn" id="btnAnterior" onclick="paginaAnterior()" disabled>
+        ❮ Anterior
+      </button>
+
+      <span class="page-indicator" id="indicador">1 / 8</span>
+
+      <button class="nav-btn" id="btnSiguiente" onclick="siguientePagina()">
+        Siguiente ❯
+      </button>
+    </div>
+  </div>
+</body>
+</html>
