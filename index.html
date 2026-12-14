@@ -13,6 +13,11 @@
     function mostrarPagina(numero) {
       if (numero < 1 || numero > totalPaginas) return;
 
+      // Al salir de la página de palabras, oculta para siempre los mensajes ya leídos.
+      if (paginaActual === 3 && numero !== 3) {
+        ocultarMensajesPalabras();
+      }
+
       document.getElementById(`page-${paginaActual}`).classList.remove('active');
       paginaActual = numero;
       document.getElementById(`page-${paginaActual}`).classList.add('active');
@@ -107,16 +112,16 @@
     // Cada palabra tiene una pista y un mensaje. Al abrirla, queda bloqueada.
     const pistasPalabras = {
       corazon: {
-        mensaje: 'Hay cosas que no se pueden medir en kilómetros. Lo que guardo con cariño de ti vive aquí, en este lugar que late incluso cuando estamos lejos. Gracias por haber dejado recuerdos tan bonitos en mi corazón.'
+        mensaje: 'Hay cosas que no se pueden medir en kilómetros. Lo que guardo con cariño de ti vive aquí en mi, en este lugar que late incluso cuando estamos lejos. Gracias por haber dejado recuerdos tan bonitos en mi corazón aun y con todo ese dolor que cargaste tu sola.'
       },
       ninas: {
-        mensaje: 'También me gusta conocer ese pedacito de tu mundo que está lleno de cariño y de pequeñas historias. Todo lo que amas y cuidas forma parte de ti, y por eso también merece un lugar especial en estos recuerdos.'
+        mensaje: 'aun y cuando se fuero de este lugar, los recuerdos de ellas permaneceran en tu corazón, sigo esperando que cumplas tu promesa y cuidess a suki como no pudiste cuidarlas a ellas, aun y cuando no fue posible estar pendiente a ellas siempre diste todo, gracias por eso.'
       },
       tu: {
-        mensaje: 'Tú, con tus ocurrencias, tu risa, tus formas y hasta esos pequeños detalles que quizá ni notas. No hace falta que seas distinta ni que hagas algo extraordinario: me alegra que seas tú.'
+        mensaje: 'tu, quiza "mi amor" no? jaja ya no lo se, siempre me he preguntado muchas cosas made, ¿que soy yo para ti? que piensas "tu" de mi algun dia sabre que paso con la niña que se solto? porque tu dejas poco a poco un corazon que moriria por ti quiza lo notas.. no?.'
       },
-      yo: {
-        mensaje: 'Y yo soy quien está al otro lado de esta carta, escribiéndote desde lejos. Quizá no pueda estar ahí para darte este abrazo, pero sí puedo desearte lo mejor, apoyarte en tus sueños y guardar con cariño lo que hemos compartido.'
+      johan: {
+        mensaje: 'Y yo soy quien está al otro lado de esta carta, escribiéndote desde lejos. Quizá no pueda estar ahí para darte ese abrazo, pero sí puedo desearte lo mejor, apoyarte en tus sueños y guardar con cariño lo que hemos compartido aun y con esa distancia, quiza para ti no fue tanto como lo eres tu para mi y esta bien no? nadie tiene que entregar todo solo por el deseo de alguien mas, espero igual sepas que cada noche de desvelo es un pensamiento mas de como hacer que no te vayas de mi vida..'
       }
     };
 
@@ -137,7 +142,7 @@
       }
     }
 
-    function bloquearPalabra(clave) {
+    function bloquearPalabra(clave, mostrarMensaje = true) {
       const entrada = document.getElementById(`entrada-${clave}`);
       const mensaje = document.getElementById(`mensaje-${clave}`);
       const estado = document.getElementById(`estado-${clave}`);
@@ -146,10 +151,27 @@
       if (!entrada || !mensaje || !estado || !tarjeta) return;
 
       entrada.style.display = 'none';
-      mensaje.textContent = pistasPalabras[clave].mensaje;
-      mensaje.style.display = 'block';
+      if (mostrarMensaje) {
+        mensaje.textContent = pistasPalabras[clave].mensaje;
+        mensaje.style.display = 'block';
+      } else {
+        mensaje.textContent = '';
+        mensaje.style.display = 'none';
+      }
       estado.textContent = '✓ Leída y bloqueada';
       tarjeta.classList.add('palabra-bloqueada');
+    }
+
+    function ocultarMensajesPalabras() {
+      Object.keys(pistasPalabras).forEach(clave => {
+        const tarjeta = document.getElementById(`tarjeta-${clave}`);
+        const mensaje = document.getElementById(`mensaje-${clave}`);
+
+        if (tarjeta && mensaje && tarjeta.classList.contains('palabra-bloqueada')) {
+          mensaje.textContent = '';
+          mensaje.style.display = 'none';
+        }
+      });
     }
 
     function desbloquearPalabra(clave) {
@@ -164,7 +186,7 @@
         return;
       }
 
-      bloquearPalabra(clave);
+      bloquearPalabra(clave, true);
       guardarPalabraBloqueada(clave);
     }
 
@@ -172,7 +194,7 @@
       try {
         const guardadas = JSON.parse(localStorage.getItem(claveBloqueos) || '{}');
         Object.keys(pistasPalabras).forEach(clave => {
-          if (guardadas[clave]) bloquearPalabra(clave);
+          if (guardadas[clave]) bloquearPalabra(clave, false);
         });
       } catch (error) {
         // El lector puede seguir desbloqueando las palabras durante esta visita.
@@ -297,7 +319,7 @@
       <div class="keyword-list">
         <div class="keyword-card" id="tarjeta-corazon">
           <h3>Primera pista</h3>
-          <p class="pista">No es un lugar, pero guarda lo que sientes; late incluso cuando alguien está lejos.</p>
+          <p class="pista">No es un lugar, pero guarda lo que sientes; late incluso cuando alguien está lejos. "empieza por c"</p>
           <div class="keyword-entry" id="entrada-corazon">
             <input id="clave-corazon" type="text" placeholder="Escribe la palabra clave" autocomplete="off" onkeydown="if(event.key === 'Enter') desbloquearPalabra('corazon')">
             <button type="button" onclick="desbloquearPalabra('corazon')">Descubrir</button>
@@ -309,7 +331,7 @@
 
         <div class="keyword-card" id="tarjeta-ninas">
           <h3>Segunda pista</h3>
-          <p class="pista">Una palabra plural que nombra a las pequeñas y guarda una parte muy tierna de tus recuerdos.</p>
+          <p class="pista">Una palabra plural que nombra a las pequeñas y guarda una parte muy tierna de tus recuerdos. cuando te refieres a ellas... quiza "niñas"?</p>
           <div class="keyword-entry" id="entrada-ninas">
             <input id="clave-ninas" type="text" placeholder="Escribe la palabra clave" autocomplete="off" onkeydown="if(event.key === 'Enter') desbloquearPalabra('ninas')">
             <button type="button" onclick="desbloquearPalabra('ninas')">Descubrir</button>
@@ -321,7 +343,7 @@
 
         <div class="keyword-card" id="tarjeta-tu">
           <h3>Tercera pista</h3>
-          <p class="pista">Tiene solo dos letras y es la palabra que uso cuando le hablo directamente a la persona que recibe esta carta quiza "tu"?.</p>
+          <p class="pista">Tiene solo dos letras y es la palabra que uso cuando le hablo directamente a la persona que recibe esta carta. "tu"?</p>
           <div class="keyword-entry" id="entrada-tu">
             <input id="clave-tu" type="text" placeholder="Escribe la palabra clave" autocomplete="off" onkeydown="if(event.key === 'Enter') desbloquearPalabra('tu')">
             <button type="button" onclick="desbloquearPalabra('tu')">Descubrir</button>
@@ -333,14 +355,14 @@
 
         <div class="keyword-card" id="tarjeta-yo">
           <h3>Última pista</h3>
-          <p class="pista">Es quien escribió estas líneas y está al otro lado de la pantalla.</p>
-          <div class="keyword-entry" id="entrada-yo">
-            <input id="clave-yo" type="text" placeholder="Escribe la palabra clave" autocomplete="off" onkeydown="if(event.key === 'Enter') desbloquearPalabra('yo')">
-            <button type="button" onclick="desbloquearPalabra('yo')">Descubrir</button>
+          <p class="pista">Es el nombre de quien escribió estas líneas y está al otro lado de la pantalla. "quien soy"?</p>
+          <div class="keyword-entry" id="entrada-johan">
+            <input id="clave-johan" type="text" placeholder="Escribe la palabra clave" autocomplete="off" onkeydown="if(event.key === 'Enter') desbloquearPalabra('johan')">
+            <button type="button" onclick="desbloquearPalabra('johan')">Descubrir</button>
           </div>
-          <span class="keyword-feedback" id="aviso-yo"></span>
-          <p class="keyword-message" id="mensaje-yo"></p>
-          <span class="keyword-status" id="estado-yo">Aún por descubrir</span>
+          <span class="keyword-feedback" id="aviso-johan"></span>
+          <p class="keyword-message" id="mensaje-johan"></p>
+          <span class="keyword-status" id="estado-johan">Aún por descubrir</span>
         </div>
       </div>
     </div>
