@@ -4,11 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Para ti, a la distancia</title>
-  <link href="https://googleapis.com" rel="stylesheet">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Dancing+Script:wght@500;600;700&display=swap" rel="stylesheet">
-  <script src="https://jsdelivr.net"></script>
   <script>
     let paginaActual = 1;
     const totalPaginas = 10;
@@ -806,11 +804,11 @@
       <h2>Momentos que congelaremos.</h2>
       <div class="gallery">
         <div class="polaroid">
-          <video src="lv_7565699858913398021_20261014155358.mp4" controls width="100%"></video>
+          <video src="lv_7565699858913398021_20261014155358.mp4" controls preload="none" playsinline width="100%"></video>
           <span>algo para guardar.</span>
         </div>
         <div class="polaroid">
-          <video src="video2.mp4" controls muted width="100%"></video>
+          <video src="video2.mp4" controls muted preload="none" playsinline width="100%"></video>
           <span>suki amazando.</span>
         </div>
       </div>
@@ -844,25 +842,25 @@
 
       <div class="photo-memory-gallery" id="photoMemoryGallery">
         <button class="memory-photo" type="button" onclick="mostrarNotaFoto(1)">
-          <img src="foto1.jpg" alt="Foto 1">
+          <img src="foto1.jpg" alt="Foto 1" loading="lazy" decoding="async">
           <span>Foto 1</span>
         </button>
         <button class="memory-photo" type="button" onclick="mostrarNotaFoto(2)">
-          <img src="foto2.jpg" alt="Foto 2">
+          <img src="foto2.jpg" alt="Foto 2" loading="lazy" decoding="async">
           <span>Foto 2</span>
         </button>
         <button class="memory-photo" type="button" onclick="mostrarNotaFoto(3)">
-          <img src="foto3.jpg" alt="Foto 3">
+          <img src="foto3.jpg" alt="Foto 3" loading="lazy" decoding="async">
           <span>Foto 3</span>
         </button>
         <button class="memory-photo" type="button" onclick="mostrarNotaFoto(4)">
-          <img src="foto4.jpg" alt="Foto 4">
+          <img src="foto4.jpg" alt="Foto 4" loading="lazy" decoding="async">
           <span>Foto 4</span>
         </button>
       </div>
 
       <div class="photo-note-view" id="photoNoteView">
-        <img id="notaFotoImagen" src="" alt="Recuerdo seleccionado">
+        <img id="notaFotoImagen" src="" alt="Recuerdo seleccionado" loading="lazy" decoding="async">
         <h3 id="notaFotoTitulo"></h3>
         <p id="notaFotoTexto"></p>
         <button class="btn-action" type="button" onclick="volverGaleriaFotos()">Volver a las fotos</button>
@@ -875,12 +873,12 @@
       <div class="music-card">
         <strong>un pequeño "amor completo".</strong>
         <small>"escucharla una y otra vez y alli estas tu, en esa y mil canciones."</small>
-        <audio controls><source src="Mon Laferte - Amor Completo.mp3" type="audio/mpeg"></audio>
+        <audio controls preload="none"><source src="Mon Laferte - Amor Completo.mp3" type="audio/mpeg"></audio>
       </div>
       <div class="music-card">
         <strong>Mi audio</strong>
         <small>"mi sentir."</small>
-        <audio controls><source src="audio.mp3" type="audio/mpeg"></audio>
+        <audio controls preload="none"><source src="Grabación.mp3" type="audio/mpeg"></audio>
       </div>
     </div>
 
@@ -888,14 +886,14 @@
       <span class="tag">Próxima parada: vernos</span>
       <h2>¡Feliz vuelta al sol! </h2>
       <div class="coupon">
-        <img src="foto5.jpg" alt="Foto 5">
+        <img src="foto5.jpg" alt="Foto 5" loading="lazy" decoding="async">
         <h3>🖤 MI DESEO PARA TI</h3>
         <p>Que este nuevo año de vida te regale tranquilidad, momentos bonitos, muchas razones para sonreír y sueños que poco a poco se hagan realidad. Que nunca te falte cariño, ilusión, ni alguien que te recuerde lo especial que eres si en algun momento de tu vida te sientes sola, siempre habra un espacio aqui para ti, aun y cuando mi mundo se caiga estare para ti y sere un pequeño pilar para que cumplas todos esos sueños, ¡te apoyo! y siempre te estare apoyando quiza nunca sepas cuanto te amo pero espero seas feliz asi.</p>
       </div>
     </div>
 
     <div class="nav-controls">
-      <button class="nav-btn" id="btnAnterior" onclick="paginaAnterior()" disabled>
+      <button class="nav-btn" id="btnAnterior" onclick="paginaAnterior()" disabled>io
         ❮ Anterior
       </button>
 
